@@ -40,6 +40,8 @@ def main(output, backend, scenario):
             user_id = f"eval_{uuid.uuid4().hex[:8]}"
             try:
                 if s.get("_cross_session"):
+                    # New instance tests persistence: Mem0 persists externally,
+                    # in-memory backends (RAG, LongContext) will fail — that's the point
                     b.add_turns(s["turns"], user_id)
                     b2 = type(b)()
                     response = b2.query(s["query"], user_id)

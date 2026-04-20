@@ -11,15 +11,20 @@ class Mem0Backend:
 
     def __init__(self):
         self.memory = Memory()
+        self.openai = OpenAI()
         self.name = "Mem0"
 
     def add_turns(self, turns: list[dict], user_id: str):
         self.memory.add(turns, user_id=user_id)
 
     def query(self, question: str, user_id: str) -> str:
-        results = self.memory.search(
-            question, filters={"user_id": user_id}, top_k=5
-        )
+        # Mem0 API varies across versions — try both calling conventions
+        try:
+            results = self.memory.search(question, user_id=user_id, limit=5)
+        except (TypeError, ValueError):
+            results = self.memory.search(
+                question, filters={"user_id": user_id}, top_k=5
+            )
         # Handle both possible return formats:
         # - dict with "results" key: {"results": [{"memory": ...}, ...]}
         # - list directly: [{"memory": ...}, ...]
@@ -43,8 +48,7 @@ class Mem0Backend:
             memory_texts.append(f"- {text}")
         memories = "\n".join(memory_texts)
 
-        client = OpenAI()
-        resp = client.chat.completions.create(
+        resp = self.openai.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
                 {

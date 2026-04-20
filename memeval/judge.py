@@ -1,6 +1,7 @@
 """LLM-as-judge scoring using Claude."""
 
 import json
+import re
 from anthropic import Anthropic
 
 RUBRIC = """You are evaluating a memory system's response. Score it against the ground truth.
@@ -36,11 +37,14 @@ Original query: {query}
         ],
     )
     text = msg.content[0].text.strip()
-    if "```" in text:
-        text = text.split("```")[1]
-        if text.startswith("json"):
-            text = text[4:]
-        text = text.strip()
+    # Try to find JSON object directly via regex (handles code blocks, extra text)
+    match = re.search(r'\{[^{}]*"score"[^{}]*\}', text)
+    if match:
+        try:
+            return json.loads(match.group())
+        except json.JSONDecodeError:
+            pass
+    # Fallback: try parsing the whole response
     try:
         return json.loads(text)
     except json.JSONDecodeError:

@@ -16,6 +16,12 @@ def generate_report(results: list[dict], output_path: str) -> str:
     """Generate markdown report from eval results.
     results: list of {scenario, backend, query, response, ground_truth, score, reasoning}
     """
+    if not results:
+        report = "# MemEval Report\n\nNo results to report.\n"
+        with open(output_path, "w") as f:
+            f.write(report)
+        return report
+
     scenarios = {}
     for r in results:
         scenarios.setdefault(r["scenario"], []).append(r)
