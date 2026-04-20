@@ -1,0 +1,7 @@
+mem0ai
+chromadb
+openai
+anthropic
+click
+python-dotenv
+pytest
